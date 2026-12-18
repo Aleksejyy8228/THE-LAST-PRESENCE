@@ -1,0 +1,39 @@
+
+name: Build THE LAST PRESENCE
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'THE_LAST_PRESENCE_FABRIC_project.zip'
+      - '.github/workflows/build-mod.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Unpack project
+        run: |
+          mkdir mod-project
+          unzip THE_LAST_PRESENCE_FABRIC_project.zip -d mod-project
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.6'
+
+      - name: Build mod
+        working-directory: mod-project
+        run: gradle build --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: THE-LAST-PRESENCE-Fabric-1.20.1
+          path: mod-project/build/libs/*.jar
+          if-no-files-found: error
